@@ -398,6 +398,11 @@
       font-weight: 600;
       cursor: pointer;
     }
+    @keyframes triumphPop {
+      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
+      60% { transform: scale(1.015); box-shadow: 0 0 28px 4px rgba(52, 211, 153, 0.28); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
     .result-box {
       margin-top: 16px;
       border-radius: 16px;
@@ -410,9 +415,23 @@
       color: #fecdd3;
     }
     .result-box.pass {
-      border-color: rgba(52, 211, 153, 0.75);
-      background: rgba(6, 78, 59, 0.3);
+      border-color: #34d399;
+      background: linear-gradient(145deg, rgba(6, 78, 59, 0.45), rgba(15, 23, 42, 0.95));
       color: #ecfdf5;
+      animation: triumphPop 0.55s ease-out;
+    }
+    .triumph-tag {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
     }
     .summary-quote {
       margin-top: 12px;
@@ -1014,6 +1033,64 @@
       learnerName: '',
     };
 
+    function playTriumphFanfare() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      try {
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+
+          const startTime = ctx.currentTime + idx * 0.09;
+          const duration = idx === notes.length - 1 ? 0.36 : 0.14;
+          gain.gain.setValueAtTime(0.001, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.14, startTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.02);
+        });
+        setTimeout(() => ctx.close().catch(() => {}), 1000);
+      } catch (_) {
+        // Ignore audio errors if audio output is restricted
+      }
+    }
+
+    function playGentleNudge() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      try {
+        const ctx = new AudioCtx();
+        const notes = [196.0, 164.81]; // Soft G3 -> E3 nudge
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+
+          const startTime = ctx.currentTime + idx * 0.12;
+          const duration = 0.15;
+          gain.gain.setValueAtTime(0.001, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.09, startTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.02);
+        });
+        setTimeout(() => ctx.close().catch(() => {}), 800);
+      } catch (_) {
+        // Ignore audio errors if audio output is restricted
+      }
+    }
+
     function stopSpeech() {
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
@@ -1293,6 +1370,7 @@
 
             ${state.inspectionResult?.passed ? `
               <section class="result-box pass">
+                <span class="triumph-tag">★ Story Blueprint Mastered ★</span>
                 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
                   <strong style="color:#6ee7b7;">Blueprint Approved — Objective ILEARN Summary</strong>
                   <span style="font-size:12px;background:rgba(16,185,129,0.2);padding:2px 10px;border-radius:999px;">${wordCount} words · 100% Objective</span>
@@ -1381,7 +1459,12 @@
         incorrectIds: new Set(incorrectIds),
         correctCount: c.strips.length - incorrectIds.length,
       };
-      if (passed) state.completedCases.add(c.id);
+      if (passed) {
+        state.completedCases.add(c.id);
+        playTriumphFanfare();
+      } else {
+        playGentleNudge();
+      }
       render();
     };
 
