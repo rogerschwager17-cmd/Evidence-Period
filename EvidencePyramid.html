@@ -211,6 +211,14 @@
       background: rgba(99, 102, 241, 0.2);
       color: #ffffff;
     }
+    .tab-btn.locked {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+      opacity: 0.65;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
     .grid-main {
       display: grid;
       grid-template-columns: 1fr;
@@ -377,6 +385,12 @@
       border-radius: 16px;
       padding: 16px;
     }
+    .action-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
     .btn-primary {
       background: #6366f1;
       color: #fff;
@@ -396,6 +410,16 @@
       padding: 5px 10px;
       font-size: 12px;
       font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-retry-fresh {
+      background: #f59e0b;
+      color: #020617;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 800;
       cursor: pointer;
     }
     @keyframes triumphPop {
@@ -490,6 +514,8 @@
   <div id="printSheet" class="print-sheet"></div>
 
   <script>
+    const MAX_ATTEMPTS_PER_PASSAGE = 3;
+
     const PYRAMID_CASES = [
       {
         id: 'case-1',
@@ -1027,11 +1053,26 @@
       selectedStripId: null,
       placements: {},
       inspectionResult: null,
+      attemptsByCase: {},
       completedCases: new Set(),
       orderedStripsByCase: {},
       showGuide: false,
       learnerName: '',
     };
+
+    function getAttemptsUsed(caseId) {
+      return state.attemptsByCase[caseId] || 0;
+    }
+
+    function findNextUnlockedCase(fromIndex) {
+      for (let offset = 1; offset <= PYRAMID_CASES.length; offset++) {
+        const candidateIdx = (fromIndex + offset) % PYRAMID_CASES.length;
+        if (!state.completedCases.has(PYRAMID_CASES[candidateIdx].id)) {
+          return candidateIdx;
+        }
+      }
+      return null;
+    }
 
     function playTriumphFanfare() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1170,10 +1211,16 @@
       const totalPlaced = Object.keys(state.placements).length;
       const totalStrips = c.strips.length;
       const allMastered = state.completedCases.size === PYRAMID_CASES.length;
+      const nextUnlockedIdx = findNextUnlockedCase(state.caseIndex);
+
+      const attemptsUsed = getAttemptsUsed(c.id);
+      const attemptsLeft = Math.max(0, MAX_ATTEMPTS_PER_PASSAGE - attemptsUsed);
+      const isPassed = Boolean(state.inspectionResult?.passed);
+      const outOfTries = !isPassed && attemptsUsed >= MAX_ATTEMPTS_PER_PASSAGE;
 
       const capText = c.strips.find(s => s.correctZone === 'capstone')?.text || '';
       const pillarTexts = c.strips.filter(s => s.correctZone === 'pillars').map(s => s.text);
-      const stitchedSummary = state.inspectionResult?.passed ? [capText, ...pillarTexts].join(' ') : '';
+      const stitchedSummary = isPassed ? [capText, ...pillarTexts].join(' ') : '';
       const wordCount = stitchedSummary ? stitchedSummary.trim().split(/\s+/).length : 0;
 
       const renderPlacedList = (list, zone) => {
@@ -1223,6 +1270,7 @@
                 Read the passage carefully. Place <strong style="color:#fcd34d;">1 Central Idea</strong> on top,
                 <strong style="color:#7dd3fc;">3 Major Supporting Details</strong> in the pillars, and send
                 <strong style="color:#fda4af;">opinions, outside facts, or minor trivia</strong> to the Scrap Bin.
+                You have <strong style="color:#e2e8f0;">${MAX_ATTEMPTS_PER_PASSAGE} blueprint checks</strong> per passage, and completed passages lock once solved.
               </p>
             </div>
             <div class="header-actions">
@@ -1270,8 +1318,9 @@
 
           <div class="tabs">
             ${PYRAMID_CASES.map((item, idx) => {
-              const mark = state.completedCases.has(item.id) ? '✓ ' : '';
-              return `<button type="button" class="tab-btn ${idx === state.caseIndex ? 'active' : ''}" onclick="selectCase(${idx})">${mark}${idx + 1}. ${esc(item.title)}</button>`;
+              const isLocked = state.completedCases.has(item.id);
+              const label = isLocked ? `✓ Locked · ${idx + 1}. ${esc(item.title)}` : `${idx + 1}. ${esc(item.title)}`;
+              return `<button type="button" class="tab-btn ${isLocked ? 'locked' : (idx === state.caseIndex ? 'active' : '')}" ${isLocked ? 'disabled title="Completed and locked"' : `onclick="selectCase(${idx})"`}>${label}</button>`;
             }).join('')}
           </div>
         </header>
@@ -1306,7 +1355,7 @@
             <section class="card">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <strong style="font-size:12px;text-transform:uppercase;color:#cbd5e1;">Sentence Strips (${unassigned.length} remaining)</strong>
-                <button type="button" class="btn-secondary" onclick="resetCase()">Reset</button>
+                <button type="button" class="btn-secondary" onclick="resetCase()" ${isPassed ? 'disabled' : ''}>Reset</button>
               </div>
               <p style="margin:4px 0 12px;font-size:12px;color:#94a3b8;">
                 Step 1: Click a strip below (or click 🔊 to hear it). Step 2: Click a blueprint tier on the right.
@@ -1324,60 +1373,72 @@
           </div>
 
           <div>
-            <section class="tier capstone ${state.selectedStripId ? 'can-place' : ''}" onclick="assignZone('capstone')">
+            <section class="tier capstone ${state.selectedStripId && !isPassed && !outOfTries ? 'can-place' : ''}" onclick="assignZone('capstone')">
               <div class="tier-head">
                 <div>
                   <div class="tier-tag">Tier 1 · Capstone (${capstone.length} / 1 slot)</div>
                   <h3 class="tier-title">Overarching Central Idea / Theme</h3>
                 </div>
-                ${state.selectedStripId ? `<span class="place-pill">Place Here</span>` : ''}
+                ${state.selectedStripId && !isPassed && !outOfTries ? `<span class="place-pill">Place Here</span>` : ''}
               </div>
               ${renderPlacedList(capstone, 'capstone')}
             </section>
 
-            <section class="tier pillars ${state.selectedStripId && pillars.length < 3 ? 'can-place' : ''}" onclick="assignZone('pillars')">
+            <section class="tier pillars ${state.selectedStripId && pillars.length < 3 && !isPassed && !outOfTries ? 'can-place' : ''}" onclick="assignZone('pillars')">
               <div class="tier-head">
                 <div>
                   <div class="tier-tag">Tier 2 · Load-Bearing Pillars (${pillars.length} / 3 slots)</div>
                   <h3 class="tier-title">Major Supporting Details (Beginning, Middle, End)</h3>
                 </div>
-                ${state.selectedStripId && pillars.length < 3 ? `<span class="place-pill">Add Pillar</span>` : ''}
+                ${state.selectedStripId && pillars.length < 3 && !isPassed && !outOfTries ? `<span class="place-pill">Add Pillar</span>` : ''}
               </div>
               ${renderPlacedList(pillars, 'pillars')}
             </section>
 
-            <section class="tier scrap ${state.selectedStripId ? 'can-place' : ''}" onclick="assignZone('scrap')">
+            <section class="tier scrap ${state.selectedStripId && !isPassed && !outOfTries ? 'can-place' : ''}" onclick="assignZone('scrap')">
               <div class="tier-head">
                 <div>
                   <div class="tier-tag">Tier 3 · Scrap Bin (${scrap.length} / 4 slots)</div>
                   <h3 class="tier-title">Leave Out (Opinions, Outside Knowledge &amp; Minor Trivia)</h3>
                 </div>
-                ${state.selectedStripId ? `<span class="place-pill">Send to Scrap</span>` : ''}
+                ${state.selectedStripId && !isPassed && !outOfTries ? `<span class="place-pill">Send to Scrap</span>` : ''}
               </div>
               ${renderPlacedList(scrap, 'scrap')}
             </section>
 
             <div class="action-bar">
-              <span style="font-size:12px;color:#94a3b8;">Placed <strong style="color:#fff;">${totalPlaced}</strong> of <strong style="color:#fff;">${totalStrips}</strong> strips</span>
-              <button type="button" class="btn-primary" onclick="inspectBlueprint()" ${totalPlaced < totalStrips ? 'disabled' : ''}>Inspect Blueprint</button>
+              <span style="font-size:12px;color:#94a3b8;">
+                Placed <strong style="color:#fff;">${totalPlaced}</strong> of <strong style="color:#fff;">${totalStrips}</strong> strips ·
+                Checks left: <strong style="color:${attemptsLeft === 0 && !isPassed ? '#fda4af' : '#e2e8f0'};">${attemptsLeft} / ${MAX_ATTEMPTS_PER_PASSAGE}</strong>
+              </span>
+              <div class="action-right">
+                ${outOfTries
+                  ? `<button type="button" class="btn-retry-fresh" onclick="resetCase()">Reset Passage (New 3 Checks)</button>`
+                  : `<button type="button" class="btn-primary" onclick="inspectBlueprint()" ${totalPlaced < totalStrips || isPassed ? 'disabled' : ''}>Inspect Blueprint</button>`
+                }
+              </div>
             </div>
 
             ${state.inspectionResult && !state.inspectionResult.passed ? `
               <div class="result-box fail">
-                <strong>${state.inspectionResult.correctCount} of ${totalStrips} strips in the right tier — review the highlighted cards above and adjust!</strong>
+                <strong>${state.inspectionResult.correctCount} of ${totalStrips} strips in the right tier.</strong>
+                ${outOfTries
+                  ? `<p style="margin:6px 0 0;font-size:13px;">You used all ${MAX_ATTEMPTS_PER_PASSAGE} blueprint checks on this passage. Reread the passage and click <strong>Reset Passage (New 3 Checks)</strong> to build a fresh blueprint.</p>`
+                  : `<p style="margin:6px 0 0;font-size:13px;">You have <strong>${attemptsLeft}</strong> check${attemptsLeft === 1 ? '' : 's'} remaining on this passage—review the highlighted cards above and adjust carefully.</p>`
+                }
               </div>
             ` : ''}
 
             ${state.inspectionResult?.passed ? `
               <section class="result-box pass">
-                <span class="triumph-tag">★ Story Blueprint Mastered ★</span>
+                <span class="triumph-tag">★ Story Blueprint Mastered &amp; Locked ★</span>
                 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
                   <strong style="color:#6ee7b7;">Blueprint Approved — Objective ILEARN Summary</strong>
                   <span style="font-size:12px;background:rgba(16,185,129,0.2);padding:2px 10px;border-radius:999px;">${wordCount} words · 100% Objective</span>
                 </div>
                 <div class="summary-quote">${esc(stitchedSummary)}</div>
-                ${state.caseIndex < PYRAMID_CASES.length - 1
-                  ? `<button type="button" class="btn-next" onclick="selectCase(${state.caseIndex + 1})">Next Passage →</button>`
+                ${nextUnlockedIdx !== null
+                  ? `<button type="button" class="btn-next" onclick="selectCase(${nextUnlockedIdx})">Next Unlocked Passage →</button>`
                   : ''
                 }
               </section>
@@ -1403,13 +1464,15 @@
     };
 
     window.toggleSelect = (id) => {
+      const c = PYRAMID_CASES[state.caseIndex];
+      if (state.inspectionResult?.passed || getAttemptsUsed(c.id) >= MAX_ATTEMPTS_PER_PASSAGE) return;
       state.selectedStripId = state.selectedStripId === id ? null : id;
       render();
     };
 
     window.assignZone = (zone) => {
-      if (!state.selectedStripId) return;
       const c = PYRAMID_CASES[state.caseIndex];
+      if (!state.selectedStripId || state.inspectionResult?.passed || getAttemptsUsed(c.id) >= MAX_ATTEMPTS_PER_PASSAGE) return;
       const strips = getOrderedStrips(c);
       const capList = strips.filter(s => state.placements[s.id] === 'capstone');
       const pilList = strips.filter(s => state.placements[s.id] === 'pillars');
@@ -1428,6 +1491,8 @@
     };
 
     window.removeStrip = (id) => {
+      const c = PYRAMID_CASES[state.caseIndex];
+      if (state.inspectionResult?.passed || getAttemptsUsed(c.id) >= MAX_ATTEMPTS_PER_PASSAGE) return;
       delete state.placements[id];
       state.inspectionResult = null;
       render();
@@ -1435,13 +1500,18 @@
 
     window.resetCase = () => {
       stopSpeech();
+      const c = PYRAMID_CASES[state.caseIndex];
+      if (state.completedCases.has(c.id)) return;
       state.placements = {};
       state.selectedStripId = null;
       state.inspectionResult = null;
+      state.attemptsByCase[c.id] = 0;
+      delete state.orderedStripsByCase[c.id];
       render();
     };
 
     window.selectCase = (idx) => {
+      if (state.completedCases.has(PYRAMID_CASES[idx].id)) return;
       stopSpeech();
       state.caseIndex = idx;
       state.placements = {};
@@ -1452,6 +1522,11 @@
 
     window.inspectBlueprint = () => {
       const c = PYRAMID_CASES[state.caseIndex];
+      if (state.inspectionResult?.passed || getAttemptsUsed(c.id) >= MAX_ATTEMPTS_PER_PASSAGE) return;
+
+      const nextAttempts = getAttemptsUsed(c.id) + 1;
+      state.attemptsByCase[c.id] = nextAttempts;
+
       const incorrectIds = c.strips.filter(s => state.placements[s.id] !== s.correctZone).map(s => s.id);
       const passed = incorrectIds.length === 0;
       state.inspectionResult = {
