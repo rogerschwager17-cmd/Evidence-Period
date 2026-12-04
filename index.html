@@ -28,26 +28,6 @@
       gap: 8px;
       font-size: 12px;
     }
-    .topbar-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .preview-btn {
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #cbd5e1;
-      border-radius: 6px;
-      padding: 3px 9px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .preview-btn:hover {
-      border-color: #64748b;
-      color: #fff;
-    }
     .container {
       max-width: 1152px;
       margin: 0 auto;
@@ -241,6 +221,35 @@
         grid-template-columns: 5fr 7fr;
       }
     }
+    .tts-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tts-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tts-btn:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+    .tts-stop-btn {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .para-box {
       background: rgba(2, 6, 23, 0.65);
       border: 1px solid rgba(30, 41, 59, 0.9);
@@ -259,15 +268,20 @@
       border-radius: 4px;
       margin-right: 8px;
     }
+    .strip-row {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
     .strip-btn {
-      width: 100%;
+      flex: 1;
       text-align: left;
       background: #020617;
       border: 1px solid #1e293b;
       color: #e2e8f0;
       border-radius: 12px;
       padding: 12px;
-      margin-bottom: 8px;
       font-size: 13px;
       cursor: pointer;
     }
@@ -276,6 +290,21 @@
       border-color: #fbbf24;
       background: rgba(245, 158, 11, 0.14);
       color: #ffffff;
+    }
+    .listen-mini-btn {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #7dd3fc;
+      border-radius: 10px;
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .listen-mini-btn:hover {
+      border-color: #38bdf8;
+      color: #e0f2fe;
     }
     .tier {
       border-radius: 16px;
@@ -369,6 +398,11 @@
       font-weight: 600;
       cursor: pointer;
     }
+    @keyframes triumphPop {
+      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
+      60% { transform: scale(1.015); box-shadow: 0 0 28px 4px rgba(52, 211, 153, 0.28); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
     .result-box {
       margin-top: 16px;
       border-radius: 16px;
@@ -381,9 +415,23 @@
       color: #fecdd3;
     }
     .result-box.pass {
-      border-color: rgba(52, 211, 153, 0.75);
-      background: rgba(6, 78, 59, 0.3);
+      border-color: #34d399;
+      background: linear-gradient(145deg, rgba(6, 78, 59, 0.45), rgba(15, 23, 42, 0.95));
       color: #ecfdf5;
+      animation: triumphPop 0.55s ease-out;
+    }
+    .triumph-tag {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
     }
     .summary-quote {
       margin-top: 12px;
@@ -435,11 +483,7 @@
   <div class="topbar">
     <div class="topbar-inner">
       <strong style="color:#a5b4fc;">Mr. Schwager Presents - The Evidence Period</strong>
-      <div class="topbar-right">
-        <span style="color:#94a3b8;">Indiana Grade 6 ILEARN · Objective Summary Lab</span>
-        <button type="button" class="preview-btn" onclick="previewCertificateMode()">Teacher Preview: 8/8</button>
-        <button type="button" class="preview-btn" onclick="resetAllProgress()">Reset All</button>
-      </div>
+      <span style="color:#94a3b8;">Indiana Grade 6 ILEARN · Objective Summary Lab</span>
     </div>
   </div>
   <div id="app" class="container"></div>
@@ -989,6 +1033,96 @@
       learnerName: '',
     };
 
+    function playTriumphFanfare() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      try {
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+
+          const startTime = ctx.currentTime + idx * 0.09;
+          const duration = idx === notes.length - 1 ? 0.36 : 0.14;
+          gain.gain.setValueAtTime(0.001, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.14, startTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.02);
+        });
+        setTimeout(() => ctx.close().catch(() => {}), 1000);
+      } catch (_) {
+        // Ignore audio errors if audio output is restricted
+      }
+    }
+
+    function playGentleNudge() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      try {
+        const ctx = new AudioCtx();
+        const notes = [196.0, 164.81]; // Soft G3 -> E3 nudge
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+
+          const startTime = ctx.currentTime + idx * 0.12;
+          const duration = 0.15;
+          gain.gain.setValueAtTime(0.001, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.09, startTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.02);
+        });
+        setTimeout(() => ctx.close().catch(() => {}), 800);
+      } catch (_) {
+        // Ignore audio errors if audio output is restricted
+      }
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        alert('Text-to-speech is not supported in this browser.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.96;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    window.readCurrentPassage = () => {
+      const c = PYRAMID_CASES[state.caseIndex];
+      speakText(`${c.title}. ${c.passage.join(' ')}`);
+    };
+
+    window.stopReading = () => {
+      stopSpeech();
+    };
+
+    window.speakStripById = (id) => {
+      const c = PYRAMID_CASES[state.caseIndex];
+      const strip = c.strips.find(s => s.id === id);
+      if (strip) speakText(strip.text);
+    };
+
     function getOrderedStrips(c) {
       if (!state.orderedStripsByCase[c.id]) {
         state.orderedStripsByCase[c.id] = shuffleStrips(c.strips);
@@ -1161,7 +1295,11 @@
                 <strong style="text-transform:uppercase;color:#818cf8;">${esc(c.strand)}</strong>
                 <span>Read all 3 paragraphs</span>
               </div>
-              <h2 style="margin:12px 0;font-size:18px;color:#fff;">${esc(c.title)}</h2>
+              <h2 style="margin:12px 0 10px;font-size:18px;color:#fff;">${esc(c.title)}</h2>
+              <div class="tts-controls">
+                <button type="button" class="tts-btn" onclick="readCurrentPassage()">🔊 Read Passage Aloud</button>
+                <button type="button" class="tts-stop-btn" onclick="stopReading()">⏹ Stop Audio</button>
+              </div>
               ${c.passage.map((p, i) => `<div class="para-box"><span class="para-num">¶${i + 1}</span>${esc(p)}</div>`).join('')}
             </section>
 
@@ -1171,11 +1309,16 @@
                 <button type="button" class="btn-secondary" onclick="resetCase()">Reset</button>
               </div>
               <p style="margin:4px 0 12px;font-size:12px;color:#94a3b8;">
-                Step 1: Click a strip below. Step 2: Click a blueprint tier on the right.
+                Step 1: Click a strip below (or click 🔊 to hear it). Step 2: Click a blueprint tier on the right.
               </p>
               ${unassigned.length === 0
                 ? `<div class="empty-slot">All ${totalStrips} strips placed! Click <strong>Inspect Blueprint</strong> to check your work.</div>`
-                : unassigned.map(s => `<button type="button" class="strip-btn ${state.selectedStripId === s.id ? 'selected' : ''}" onclick="toggleSelect('${esc(s.id)}')">${esc(s.text)}</button>`).join('')
+                : unassigned.map(s => `
+                    <div class="strip-row">
+                      <button type="button" class="strip-btn ${state.selectedStripId === s.id ? 'selected' : ''}" onclick="toggleSelect('${esc(s.id)}')">${esc(s.text)}</button>
+                      <button type="button" class="listen-mini-btn" title="Listen to sentence" onclick="speakStripById('${esc(s.id)}')">🔊</button>
+                    </div>
+                  `).join('')
               }
             </section>
           </div>
@@ -1227,6 +1370,7 @@
 
             ${state.inspectionResult?.passed ? `
               <section class="result-box pass">
+                <span class="triumph-tag">★ Story Blueprint Mastered ★</span>
                 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
                   <strong style="color:#6ee7b7;">Blueprint Approved — Objective ILEARN Summary</strong>
                   <span style="font-size:12px;background:rgba(16,185,129,0.2);padding:2px 10px;border-radius:999px;">${wordCount} words · 100% Objective</span>
@@ -1248,23 +1392,9 @@
     };
 
     window.printCertificate = () => {
+      stopSpeech();
       renderPrintSheet();
       window.print();
-    };
-
-    window.previewCertificateMode = () => {
-      PYRAMID_CASES.forEach(item => state.completedCases.add(item.id));
-      render();
-    };
-
-    window.resetAllProgress = () => {
-      state.completedCases.clear();
-      state.placements = {};
-      state.selectedStripId = null;
-      state.inspectionResult = null;
-      state.learnerName = '';
-      state.caseIndex = 0;
-      render();
     };
 
     window.toggleGuide = () => {
@@ -1304,6 +1434,7 @@
     };
 
     window.resetCase = () => {
+      stopSpeech();
       state.placements = {};
       state.selectedStripId = null;
       state.inspectionResult = null;
@@ -1311,6 +1442,7 @@
     };
 
     window.selectCase = (idx) => {
+      stopSpeech();
       state.caseIndex = idx;
       state.placements = {};
       state.selectedStripId = null;
@@ -1327,7 +1459,12 @@
         incorrectIds: new Set(incorrectIds),
         correctCount: c.strips.length - incorrectIds.length,
       };
-      if (passed) state.completedCases.add(c.id);
+      if (passed) {
+        state.completedCases.add(c.id);
+        playTriumphFanfare();
+      } else {
+        playGentleNudge();
+      }
       render();
     };
 
