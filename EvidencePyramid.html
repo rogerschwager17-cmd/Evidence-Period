@@ -241,6 +241,35 @@
         grid-template-columns: 5fr 7fr;
       }
     }
+    .tts-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tts-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tts-btn:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+    .tts-stop-btn {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .para-box {
       background: rgba(2, 6, 23, 0.65);
       border: 1px solid rgba(30, 41, 59, 0.9);
@@ -259,15 +288,20 @@
       border-radius: 4px;
       margin-right: 8px;
     }
+    .strip-row {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
     .strip-btn {
-      width: 100%;
+      flex: 1;
       text-align: left;
       background: #020617;
       border: 1px solid #1e293b;
       color: #e2e8f0;
       border-radius: 12px;
       padding: 12px;
-      margin-bottom: 8px;
       font-size: 13px;
       cursor: pointer;
     }
@@ -276,6 +310,21 @@
       border-color: #fbbf24;
       background: rgba(245, 158, 11, 0.14);
       color: #ffffff;
+    }
+    .listen-mini-btn {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #7dd3fc;
+      border-radius: 10px;
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .listen-mini-btn:hover {
+      border-color: #38bdf8;
+      color: #e0f2fe;
     }
     .tier {
       border-radius: 16px;
@@ -989,6 +1038,38 @@
       learnerName: '',
     };
 
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        alert('Text-to-speech is not supported in this browser.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.96;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    window.readCurrentPassage = () => {
+      const c = PYRAMID_CASES[state.caseIndex];
+      speakText(`${c.title}. ${c.passage.join(' ')}`);
+    };
+
+    window.stopReading = () => {
+      stopSpeech();
+    };
+
+    window.speakStripById = (id) => {
+      const c = PYRAMID_CASES[state.caseIndex];
+      const strip = c.strips.find(s => s.id === id);
+      if (strip) speakText(strip.text);
+    };
+
     function getOrderedStrips(c) {
       if (!state.orderedStripsByCase[c.id]) {
         state.orderedStripsByCase[c.id] = shuffleStrips(c.strips);
@@ -1161,7 +1242,11 @@
                 <strong style="text-transform:uppercase;color:#818cf8;">${esc(c.strand)}</strong>
                 <span>Read all 3 paragraphs</span>
               </div>
-              <h2 style="margin:12px 0;font-size:18px;color:#fff;">${esc(c.title)}</h2>
+              <h2 style="margin:12px 0 10px;font-size:18px;color:#fff;">${esc(c.title)}</h2>
+              <div class="tts-controls">
+                <button type="button" class="tts-btn" onclick="readCurrentPassage()">🔊 Read Passage Aloud</button>
+                <button type="button" class="tts-stop-btn" onclick="stopReading()">⏹ Stop Audio</button>
+              </div>
               ${c.passage.map((p, i) => `<div class="para-box"><span class="para-num">¶${i + 1}</span>${esc(p)}</div>`).join('')}
             </section>
 
@@ -1171,11 +1256,16 @@
                 <button type="button" class="btn-secondary" onclick="resetCase()">Reset</button>
               </div>
               <p style="margin:4px 0 12px;font-size:12px;color:#94a3b8;">
-                Step 1: Click a strip below. Step 2: Click a blueprint tier on the right.
+                Step 1: Click a strip below (or click 🔊 to hear it). Step 2: Click a blueprint tier on the right.
               </p>
               ${unassigned.length === 0
                 ? `<div class="empty-slot">All ${totalStrips} strips placed! Click <strong>Inspect Blueprint</strong> to check your work.</div>`
-                : unassigned.map(s => `<button type="button" class="strip-btn ${state.selectedStripId === s.id ? 'selected' : ''}" onclick="toggleSelect('${esc(s.id)}')">${esc(s.text)}</button>`).join('')
+                : unassigned.map(s => `
+                    <div class="strip-row">
+                      <button type="button" class="strip-btn ${state.selectedStripId === s.id ? 'selected' : ''}" onclick="toggleSelect('${esc(s.id)}')">${esc(s.text)}</button>
+                      <button type="button" class="listen-mini-btn" title="Listen to sentence" onclick="speakStripById('${esc(s.id)}')">🔊</button>
+                    </div>
+                  `).join('')
               }
             </section>
           </div>
@@ -1248,6 +1338,7 @@
     };
 
     window.printCertificate = () => {
+      stopSpeech();
       renderPrintSheet();
       window.print();
     };
@@ -1258,6 +1349,7 @@
     };
 
     window.resetAllProgress = () => {
+      stopSpeech();
       state.completedCases.clear();
       state.placements = {};
       state.selectedStripId = null;
@@ -1304,6 +1396,7 @@
     };
 
     window.resetCase = () => {
+      stopSpeech();
       state.placements = {};
       state.selectedStripId = null;
       state.inspectionResult = null;
@@ -1311,6 +1404,7 @@
     };
 
     window.selectCase = (idx) => {
+      stopSpeech();
       state.caseIndex = idx;
       state.placements = {};
       state.selectedStripId = null;
