@@ -28,26 +28,6 @@
       gap: 8px;
       font-size: 12px;
     }
-    .topbar-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .preview-btn {
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #cbd5e1;
-      border-radius: 6px;
-      padding: 3px 9px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .preview-btn:hover {
-      border-color: #64748b;
-      color: #fff;
-    }
     .container {
       max-width: 1152px;
       margin: 0 auto;
@@ -484,11 +464,7 @@
   <div class="topbar">
     <div class="topbar-inner">
       <strong style="color:#a5b4fc;">Mr. Schwager Presents - The Evidence Period</strong>
-      <div class="topbar-right">
-        <span style="color:#94a3b8;">Indiana Grade 6 ILEARN · Objective Summary Lab</span>
-        <button type="button" class="preview-btn" onclick="previewCertificateMode()">Teacher Preview: 8/8</button>
-        <button type="button" class="preview-btn" onclick="resetAllProgress()">Reset All</button>
-      </div>
+      <span style="color:#94a3b8;">Indiana Grade 6 ILEARN · Objective Summary Lab</span>
     </div>
   </div>
   <div id="app" class="container"></div>
@@ -1341,22 +1317,6 @@
       stopSpeech();
       renderPrintSheet();
       window.print();
-    };
-
-    window.previewCertificateMode = () => {
-      PYRAMID_CASES.forEach(item => state.completedCases.add(item.id));
-      render();
-    };
-
-    window.resetAllProgress = () => {
-      stopSpeech();
-      state.completedCases.clear();
-      state.placements = {};
-      state.selectedStripId = null;
-      state.inspectionResult = null;
-      state.learnerName = '';
-      state.caseIndex = 0;
-      render();
     };
 
     window.toggleGuide = () => {
