@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mr. Schwager Presents - The Evidence Period</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #020617;
+      color: #f1f5f9;
+      line-height: 1.5;
+    }
+    .topbar {
+      border-bottom: 1px solid #1e293b;
+      background: rgba(15, 23, 42, 0.96);
+      padding: 12px 16px;
+    }
+    .topbar-inner {
+      max-width: 1152px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .preview-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preview-btn:hover {
+      border-color: #64748b;
+      color: #fff;
+    }
+    .container {
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .badge-indigo {
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      color: #a5b4fc;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+    .badge-std {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .name-input {
+      background: #020617;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      min-width: 185px;
+    }
+    .name-input:focus {
+      outline: none;
+      border-color: #818cf8;
+    }
+    .guide-toggle-btn {
+      background: rgba(99, 102, 241, 0.18);
+      border: 1px solid rgba(129, 140, 248, 0.5);
+      color: #e0e7ff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .guide-toggle-btn:hover {
+      background: rgba(99, 102, 241, 0.28);
+    }
+    .mastered-box {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 10px 16px;
+      text-align: right;
+    }
+    .mastered-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin: 0;
+    }
+    .mastered-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: #34d399;
+      margin: 2px 0 0;
+    }
+    .cert-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(99, 102, 241, 0.16));
+      border: 2px solid #34d399;
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .btn-print {
+      background: #34d399;
+      color: #020617;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .rubric-drawer {
+      margin-top: 16px;
+      border-top: 1px solid #1e293b;
+      padding-top: 16px;
+    }
+    .rubric-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 820px) {
+      .rubric-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .rubric-col {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13px;
+    }
+    .rubric-col.include { border-color: rgba(16, 185, 129, 0.45); }
+    .rubric-col.exclude { border-color: rgba(244, 63, 94, 0.45); }
+    .rubric-col h4 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .rubric-col.include h4 { color: #6ee7b7; }
+    .rubric-col.exclude h4 { color: #fda4af; }
+    .rubric-col ul {
+      margin: 0;
+      padding-left: 18px;
+      color: #cbd5e1;
+    }
+    .rubric-col li {
+      margin-bottom: 8px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-top: 1px solid #1e293b;
+      margin-top: 16px;
+      padding-top: 14px;
+    }
+    .tab-btn {
+      background: #020617;
+      border: 1px solid #1e293b;
+      color: #94a3b8;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      border-color: #818cf8;
+      background: rgba(99, 102, 241, 0.2);
+      color: #ffffff;
+    }
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 960px) {
+      .grid-main {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+    .para-box {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(30, 41, 59, 0.9);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+    .para-num {
+      background: #1e293b;
+      color: #94a3b8;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 8px;
+    }
+    .strip-btn {
+      width: 100%;
+      text-align: left;
+      background: #020617;
+      border: 1px solid #1e293b;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .strip-btn:hover { border-color: #475569; }
+    .strip-btn.selected {
+      border-color: #fbbf24;
+      background: rgba(245, 158, 11, 0.14);
+      color: #ffffff;
+    }
+    .tier {
+      border-radius: 16px;
+      border: 2px solid #334155;
+      background: rgba(15, 23, 42, 0.9);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .tier.capstone { border-color: rgba(245, 158, 11, 0.45); }
+    .tier.pillars { border-color: rgba(14, 165, 233, 0.45); }
+    .tier.scrap { border-color: rgba(244, 63, 94, 0.4); }
+    .tier.can-place.capstone { border-color: #fbbf24; background: rgba(245, 158, 11, 0.1); cursor: pointer; }
+    .tier.can-place.pillars { border-color: #38bdf8; background: rgba(14, 165, 233, 0.1); cursor: pointer; }
+    .tier.can-place.scrap { border-color: #fb7185; background: rgba(244, 63, 94, 0.1); cursor: pointer; }
+    .tier-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .tier-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .tier.capstone .tier-tag { color: #fcd34d; }
+    .tier.pillars .tier-tag { color: #7dd3fc; }
+    .tier.scrap .tier-tag { color: #fda4af; }
+    .tier-title { font-size: 16px; font-weight: 700; margin: 2px 0 0; color: #fff; }
+    .place-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #020617;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .tier.capstone .place-pill { background: #fbbf24; }
+    .tier.pillars .place-pill { background: #38bdf8; }
+    .tier.scrap .place-pill { background: #fb7185; }
+    .empty-slot {
+      border: 1px dashed #334155;
+      background: rgba(2, 6, 23, 0.6);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .placed-card {
+      background: #020617;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .placed-card.right { border-color: #10b981; background: rgba(16, 185, 129, 0.1); }
+    .placed-card.wrong { border-color: #f43f5e; background: rgba(244, 63, 94, 0.14); }
+    .placed-top { display: flex; justify-content: space-between; gap: 10px; }
+    .remove-link { font-size: 11px; color: #94a3b8; text-decoration: underline; flex-shrink: 0; }
+    .feedback-note { font-size: 12px; margin-top: 6px; font-weight: 500; }
+    .feedback-note.right { color: #6ee7b7; }
+    .feedback-note.wrong { color: #fda4af; }
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .btn-primary {
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-secondary {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .result-box {
+      margin-top: 16px;
+      border-radius: 16px;
+      padding: 18px;
+      border: 2px solid;
+    }
+    .result-box.fail {
+      border-color: rgba(244, 63, 94, 0.55);
+      background: rgba(69, 10, 10, 0.35);
+      color: #fecdd3;
+    }
+    .result-box.pass {
+      border-color: rgba(52, 211, 153, 0.75);
+      background: rgba(6, 78, 59, 0.3);
+      color: #ecfdf5;
+    }
+    .summary-quote {
+      margin-top: 12px;
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 14px;
+      color: #f8fafc;
+    }
+    .btn-next {
+      margin-top: 14px;
+      background: #10b981;
+      color: #020617;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .print-sheet { display: none; }
+    @media print {
+      body { background: #fff !important; color: #0f172a !important; }
+      .topbar, #app { display: none !important; }
+      .print-sheet {
+        display: block !important;
+        max-width: 780px;
+        margin: 40px auto;
+        padding: 36px;
+        border: 3px solid #1e293b;
+        border-radius: 16px;
+        text-align: center;
+      }
+      .print-sheet h1 { font-size: 28px; margin: 8px 0; color: #0f172a; }
+      .print-sheet .student-name {
+        font-size: 24px;
+        font-weight: 800;
+        border-bottom: 2px solid #334155;
+        display: inline-block;
+        padding: 4px 24px;
+        margin: 14px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <strong style="color:#a5b4fc;">Mr. Schwager Presents - The Evidence Period</strong>
+      <div class="topbar-right">
+        <span style="color:#94a3b8;">Indiana Grade 6 ILEARN · Objective Summary Lab</span>
+        <button type="button" class="preview-btn" onclick="previewCertificateMode()">Teacher Preview: 8/8</button>
+        <button type="button" class="preview-btn" onclick="resetAllProgress()">Reset All</button>
+      </div>
+    </div>
+  </div>
+  <div id="app" class="container"></div>
+  <div id="printSheet" class="print-sheet"></div>
+
+  <script>
+    const PYRAMID_CASES = [
+      {
+        id: 'case-1',
+        strand: 'Informational Text',
+        standard: 'Indiana 6.RN.2.2 / 6.RC.5 · Central Idea & Objective Summary',
+        title: 'How Beavers Engineer Wetland Ecosystems',
+        passage: [
+          'When North American beavers build dams across fast-moving streams, they do far more than create a safe home for their families. By slowing down rushing water with branches, mud, and stones, beavers transform narrow creeks into wide, shallow ponds and wetlands. These newly flooded areas act like giant natural sponges that trap rainwater during heavy storms and slowly release it during dry summer months.',
+          'This shift in water flow creates vital habitats for dozens of other species. Amphibians lay eggs in the calm pools, migratory birds nest along the marshy edges, and young fish hide from predators beneath submerged logs. Even after a beaver colony moves on, the nutrient-rich silt left behind turns old pond beds into fertile meadows.',
+          'In recent years, wildlife biologists in the western United States have begun relocating beavers into drought-stressed valleys. Instead of spending millions of dollars on concrete dams, conservation teams rely on beavers to restore groundwater levels and keep streams flowing year-round.',
+        ],
+        strips: [
+          {
+            id: 'c1-cap',
+            text: 'By building dams that slow water flow, beavers create healthy wetland habitats and help ecosystems recover from drought.',
+            correctZone: 'capstone',
+            feedback: 'Captures the overarching central idea across all three paragraphs.',
+          },
+          {
+            id: 'c1-p1',
+            text: 'Beaver dams slow fast-moving streams into ponds that store stormwater and release it gradually during dry periods.',
+            correctZone: 'pillars',
+            feedback: 'Key supporting point from Paragraph 1.',
+          },
+          {
+            id: 'c1-p2',
+            text: 'The calm wetlands and nutrient-rich soil created by beavers support amphibians, birds, fish, and future meadows.',
+            correctZone: 'pillars',
+            feedback: 'Key supporting point from Paragraph 2.',
+          },
+          {
+            id: 'c1-p3',
+            text: 'Biologists now relocate beavers to drought-affected valleys as a natural way to restore groundwater and stream flow.',
+            correctZone: 'pillars',
+            feedback: 'Key supporting point from Paragraph 3.',
+          },
+          {
+            id: 'c1-s1',
+            text: 'Beavers are clearly the smartest and hardest-working animals in North America.',
+            correctZone: 'scrap',
+            reasonTag: 'Personal Opinion',
+            feedback: 'Scrap! Contains personal judgment ("smartest and hardest-working") instead of objective facts.',
+          },
+          {
+            id: 'c1-s2',
+            text: 'Beavers use mud, branches, and stones to construct their dams.',
+            correctZone: 'scrap',
+            reasonTag: 'Minor Detail',
+            feedback: 'Scrap! True fact from the text, but too minor for an objective summary.',
+          },
+          {
+            id: 'c1-s3',
+            text: 'Everyone should support relocating beavers instead of building concrete dams.',
+            correctZone: 'scrap',
+            reasonTag: 'Outside Opinion / "Should"',
+            feedback: 'Scrap! An objective summary never tells the reader what they "should" think or do.',
+          },
+          {
+            id: 'c1-s4',
+            text: 'Young fish hide underneath submerged logs to stay safe from predators.',
+            correctZone: 'scrap',
+            reasonTag: 'Minor Supporting Example',
+            feedback: 'Scrap! This is one specific example illustrating the broader habitat point.',
+          },
+        ],
+      },
+      {
+        id: 'case-2',
+        strand: 'Literature',
+        standard: 'Indiana 6.RL.2.2 / 6.RC.2 · Theme & Objective Plot Summary',
+        title: 'The Backup Conductor',
+        passage: [
+          'For three months, Maya had practiced the percussion cue for the spring concert—one crisp triangle chime in measure forty-two—while watching Leo conduct the sixth-grade orchestra from the podium. She knew every tempo change by heart, though she stayed quietly in the back row beside the timpani.',
+          'Twenty minutes before the curtain rose, the band director hurried backstage looking pale: Leo had come down with a sudden fever and been sent home. Nobody else had rehearsed the conducting patterns for the opening overture. When the director asked who felt confident enough to step onto the podium, Maya hesitated, staring at the sheet music trembling in her hands.',
+          'Taking a steady breath, Maya raised the baton and focused on helping her classmates keep time rather than worrying about making a mistake. By the final chord, the orchestra finished together to thunderous applause, and Maya realized leadership meant stepping up when the team needed her most.',
+        ],
+        strips: [
+          {
+            id: 'c2-cap',
+            text: 'When an unexpected emergency threatens her orchestra’s performance, Maya overcomes self-doubt to lead her classmates and discovers true leadership.',
+            correctZone: 'capstone',
+            feedback: 'Captures the central theme and full story arc objectively.',
+          },
+          {
+            id: 'c2-p1',
+            text: 'Although Maya plays a small percussion role in the back row, she carefully learns the entire concert’s tempo changes.',
+            correctZone: 'pillars',
+            feedback: 'Key setup from the beginning of the story.',
+          },
+          {
+            id: 'c2-p2',
+            text: 'Right before the concert begins, the regular student conductor becomes sick, leaving the orchestra without a leader.',
+            correctZone: 'pillars',
+            feedback: 'Core conflict / turning point from the middle.',
+          },
+          {
+            id: 'c2-p3',
+            text: 'Maya sets aside her nervousness, conducts the overture successfully, and learns that leadership means supporting others when needed.',
+            correctZone: 'pillars',
+            feedback: 'Resolution and theme development from the end.',
+          },
+          {
+            id: 'c2-s1',
+            text: 'Maya’s original part was just a single triangle chime in measure forty-two.',
+            correctZone: 'scrap',
+            reasonTag: 'Minor Story Detail',
+            feedback: 'Scrap! A specific detail, not a major plot point needed in a summary.',
+          },
+          {
+            id: 'c2-s2',
+            text: 'Leo was unfair to get sick right before such an important night.',
+            correctZone: 'scrap',
+            reasonTag: 'Personal Judgment',
+            feedback: 'Scrap! Adds an emotional judgment that is neither fair nor in the text.',
+          },
+          {
+            id: 'c2-s3',
+            text: 'The band director looked pale when walking backstage twenty minutes before showtime.',
+            correctZone: 'scrap',
+            reasonTag: 'Minor Trivia',
+            feedback: 'Scrap! Background description rather than a major plot event.',
+          },
+          {
+            id: 'c2-s4',
+            text: 'Orchestra concerts are much more exciting than regular band performances.',
+            correctZone: 'scrap',
+            reasonTag: 'Personal Opinion',
+            feedback: 'Scrap! Completely outside personal opinion—never belongs in an ILEARN summary.',
+          },
+        ],
+      },
+      {
+        id: 'case-3',
+        strand: 'Informational Text',
+        standard: 'Indiana 6.RN.2.2 / 6.RC.5 · Central Idea & Objective Summary',
+        title: 'Why Libraries Lend More Than Books',
+        passage: [
+          'Walk into many public libraries today and you might find patrons checking out cake pans, sewing machines, thermal leak detectors, or portable Wi-Fi hotspots. Known as a "Library of Things," this growing movement expands the traditional mission of public libraries beyond printed books and digital media.',
+          'The idea is built on practical community sharing. Many specialized tools are expensive to buy and are only used once or twice a year by an individual household. By pooling resources into a shared collection, libraries save families money, reduce household clutter, and keep rarely used items out of landfills.',
+          'Librarians track which items residents request most and often pair loans with free beginner workshops—such as basic sewing repair or home energy audits—so community members gain both the tools and the skills to use them.',
+        ],
+        strips: [
+          {
+            id: 'c3-cap',
+            text: 'Through "Library of Things" collections, public libraries lend everyday tools and host workshops to save families money, reduce waste, and build community skills.',
+            correctZone: 'capstone',
+            feedback: 'Synthesizes the central idea across all three paragraphs.',
+          },
+          {
+            id: 'c3-p1',
+            text: 'Many modern libraries now lend practical items like kitchen gear, electronics, and home tools alongside books.',
+            correctZone: 'pillars',
+            feedback: 'Key supporting point from Paragraph 1.',
+          },
+          {
+            id: 'c3-p2',
+            text: 'Sharing rarely used items lowers costs for families, cuts down on clutter, and reduces landfill waste.',
+            correctZone: 'pillars',
+            feedback: 'Key supporting point from Paragraph 2.',
+          },
+          {
+            id: 'c3-p3',
+            text: 'Libraries also offer free workshops that teach residents how to use the borrowed equipment effectively.',
+            correctZone: 'pillars',
+            feedback: 'Key supporting point from Paragraph 3.',
+          },
+          {
+            id: 'c3-s1',
+            text: 'Borrowing a cake pan from a library is way cooler than buying one at a store.',
+            correctZone: 'scrap',
+            reasonTag: 'Personal Opinion',
+            feedback: 'Scrap! "Way cooler" is subjective slang—not objective language.',
+          },
+          {
+            id: 'c3-s2',
+            text: 'Some libraries lend thermal leak detectors and sewing machines.',
+            correctZone: 'scrap',
+            reasonTag: 'Minor Details',
+            feedback: 'Scrap! Lists two examples rather than summarizing the bigger point.',
+          },
+          {
+            id: 'c3-s3',
+            text: 'Every town in Indiana ought to ban buying tools and force people to share them.',
+            correctZone: 'scrap',
+            reasonTag: 'Outside Claim',
+            feedback: 'Scrap! Introduces an extreme opinion not stated by the author.',
+          },
+          {
+            id: 'c3-s4',
+            text: 'Most households only use specialized tools once or twice a year.',
+            correctZone: 'scrap',
+            reasonTag: 'Minor Supporting Fact',
+            feedback: 'Scrap! A supporting detail used to explain why sharing works.',
+          },
+        ],
+      },
+      {
+        id: 'case-4',
+        strand: 'Informational Text',
+        standard: 'Indiana 6.RC.5 / 6.RC.6 · Teen Debates & Claim Development',
+        title: 'Why Middle Schools Are Rethinking Hoodies and Dress Codes',
+        passage: [
+          'For years, many middle schools enforced strict bans on hoodies, hats, and athletic wear, arguing that casual clothing distracted students from learning. Recently, however, school boards across the country have begun updating those policies after reviewing classroom data and listening to students and teachers.',
+          'Administrators found that enforcing minor dress-code rules often pulled students out of class and interrupted instruction more than the clothing itself. Teachers reported spending valuable minutes checking sweatshirt hoods instead of starting lessons, while students missed class time waiting in the office for spare shirts.',
+          'Under revised policies, schools focus on clear safety guidelines—such as keeping faces visible in hallways—while allowing comfortable layers like hoodies in chilly classrooms. Early surveys from participating districts show fewer office referrals and stronger trust between staff and students.',
+        ],
+        strips: [
+          {
+            id: 'c4-cap',
+            text: 'Many middle schools are relaxing strict hoodie bans in favor of practical safety rules because enforcing minor dress codes disrupted learning and hurt school climate.',
+            correctZone: 'capstone',
+            feedback: 'Captures the overarching central idea and cause-effect shift across all three paragraphs.',
+          },
+          {
+            id: 'c4-p1',
+            text: 'School boards are reconsidering traditional bans on hoodies and casual wear after examining classroom feedback.',
+            correctZone: 'pillars',
+            feedback: 'Key supporting point from Paragraph 1.',
+          },
+          {
+            id: 'c4-p2',
+            text: 'Enforcing minor clothing rules frequently cost teachers instructional time and pulled students out of class.',
+            correctZone: 'pillars',
+            feedback: 'Key supporting point from Paragraph 2.',
+          },
+          {
+            id: 'c4-p3',
+            text: 'Updated policies prioritize basic safety while letting students stay comfortable, resulting in fewer office referrals.',
+            correctZone: 'pillars',
+            feedback: 'Key supporting point from Paragraph 3.',
+          },
+          {
+            id: 'c4-s1',
+            text: 'Dress codes are completely pointless and students should wear whatever they want every day.',
+            correctZone: 'scrap',
+            reasonTag: 'Personal Opinion',
+            feedback: 'Scrap! Overstates the text with personal opinion—the passage says schools kept safety guidelines.',
+          },
+          {
+            id: 'c4-s2',
+            text: 'Some students had to wait in the school office for spare shirts.',
+            correctZone: 'scrap',
+            reasonTag: 'Minor Detail',
+            feedback: 'Scrap! One specific example rather than a major summary pillar.',
+          },
+          {
+            id: 'c4-s3',
+            text: 'Middle school classrooms are always freezing cold because of old air conditioners.',
+            correctZone: 'scrap',
+            reasonTag: 'Outside Knowledge',
+            feedback: 'Scrap! Adds an outside assumption about air conditioners never stated in the passage.',
+          },
+          {
+            id: 'c4-s4',
+            text: 'Hoodies are the most comfortable piece of clothing anyone can own.',
+            correctZone: 'scrap',
+            reasonTag: 'Personal Judgment',
+            feedback: 'Scrap! Personal judgment—an objective summary sticks to what the text reports.',
+          },
+        ],
+      },
+      {
+        id: 'case-5',
+        strand: 'Informational Text',
+        standard: 'Indiana 6.RC.5 / 6.RC.6 · Real-World Problem-Solvers',
+        title: 'How Teen Inventors Are Tackling Ocean Microplastics',
+        passage: [
+          'Tiny fragments of plastic—called microplastics—pollute waterways around the globe and are small enough to slip through standard water-treatment filters. Troubled by plastic waste washing onto local beaches, Irish teenager Fionn Ferreira set out to design an affordable way to capture these microscopic particles from water.',
+          'Drawing on chemistry experiments in his homemade lab, Ferreira combined vegetable oil and magnetic iron powder to create a liquid magnet called ferrofluid. When mixed into contaminated water, the oil binds to microplastics while the iron powder lets a magnet pull both the oil and plastic cleanly out of the water.',
+          'After more than a thousand tests showed his method removed over eighty-seven percent of microplastics from sample water, Ferreira won top honors at an international science fair and began partnering with engineers to scale the system for municipal water plants.',
+        ],
+        strips: [
+          {
+            id: 'c5-cap',
+            text: 'Teen inventor Fionn Ferreira developed a magnetic liquid method that successfully removes microplastics from water and is now being adapted for larger water systems.',
+            correctZone: 'capstone',
+            feedback: 'Captures the central idea of the problem, invention, and impact across all three paragraphs.',
+          },
+          {
+            id: 'c5-p1',
+            text: 'Microplastics easily pass through ordinary filters, inspiring teenager Fionn Ferreira to look for a better removal method.',
+            correctZone: 'pillars',
+            feedback: 'Key problem and setup from Paragraph 1.',
+          },
+          {
+            id: 'c5-p2',
+            text: 'Ferreira used vegetable oil and magnetic iron powder to trap microplastics so a magnet could extract them from water.',
+            correctZone: 'pillars',
+            feedback: 'Key explanation of how the solution works from Paragraph 2.',
+          },
+          {
+            id: 'c5-p3',
+            text: 'Strong test results earned international recognition and led to engineering partnerships for large-scale water treatment.',
+            correctZone: 'pillars',
+            feedback: 'Key outcome and elaboration from Paragraph 3.',
+          },
+          {
+            id: 'c5-s1',
+            text: 'Fionn Ferreira is way more talented than adult scientists who work in big laboratories.',
+            correctZone: 'scrap',
+            reasonTag: 'Personal Judgment',
+            feedback: 'Scrap! Subjective comparison not supported by an objective reading of the text.',
+          },
+          {
+            id: 'c5-s2',
+            text: 'Ferreira ran more than a thousand tests in his homemade lab.',
+            correctZone: 'scrap',
+            reasonTag: 'Minor Detail',
+            feedback: 'Scrap! Specific number detail rather than one of the three main summary pillars.',
+          },
+          {
+            id: 'c5-s3',
+            text: 'People should stop buying bottled water immediately to save sea turtles.',
+            correctZone: 'scrap',
+            reasonTag: 'Outside Knowledge / "Should"',
+            feedback: 'Scrap! Brings in outside advice ("bottled water" / "sea turtles") not mentioned in the passage.',
+          },
+          {
+            id: 'c5-s4',
+            text: 'Ferreira mixed vegetable oil with magnetic iron powder.',
+            correctZone: 'scrap',
+            reasonTag: 'Partial Detail',
+            feedback: 'Scrap! Lists the ingredients without explaining how they solve the microplastic problem.',
+          },
+        ],
+      },
+      {
+        id: 'case-6',
+        strand: 'Informational Text',
+        standard: 'Indiana 6.RC.5 / 6.RC.6 · Weird Science & Adaptations',
+        title: 'How Peregrine Falcons Adapted to Indiana Skylines',
+        passage: [
+          'Peregrine falcons once nested almost exclusively on steep river bluffs and rocky cliffs, where high ledges kept their chicks safe from ground predators. After chemical pesticides nearly wiped out the species in the mid-twentieth century, wildlife biologists reintroduced falcons to Midwestern cities—and discovered the birds thrived among skyscrapers.',
+          'To a peregrine falcon, a tall downtown office building or bridge tower closely resembles a natural cliff face. High window ledges provide wind-sheltered nesting spots, while open city airspace gives falcons a clear view to dive at speeds over two hundred miles per hour after pigeons and starlings.',
+          'Conservation groups in Indiana now install gravel-lined nest boxes on skyscraper ledges and bridges in cities like Indianapolis and Fort Wayne. Thanks to urban habitats and cleaner environments, peregrine falcons have rebounded from endangered status across the state.',
+        ],
+        strips: [
+          {
+            id: 'c6-cap',
+            text: 'By treating tall city buildings like natural cliffs and using protected nest boxes, peregrine falcons have adapted to urban skylines and recovered in Indiana.',
+            correctZone: 'capstone',
+            feedback: 'Captures the overarching central idea across all three paragraphs.',
+          },
+          {
+            id: 'c6-p1',
+            text: 'After pesticide declines, biologists reintroduced cliff-nesting peregrine falcons to Midwestern cities where they unexpectedly thrived.',
+            correctZone: 'pillars',
+            feedback: 'Key supporting point from Paragraph 1.',
+          },
+          {
+            id: 'c6-p2',
+            text: 'Skyscrapers and bridges mimic steep cliffs, giving falcons safe nesting ledges and open airspace for high-speed hunting.',
+            correctZone: 'pillars',
+            feedback: 'Key supporting point from Paragraph 2.',
+          },
+          {
+            id: 'c6-p3',
+            text: 'Urban nest boxes in Indiana cities have helped peregrine falcon populations rebound from endangered status.',
+            correctZone: 'pillars',
+            feedback: 'Key supporting point from Paragraph 3.',
+          },
+          {
+            id: 'c6-s1',
+            text: 'Peregrine falcons are the coolest birds of prey in the entire world.',
+            correctZone: 'scrap',
+            reasonTag: 'Personal Opinion',
+            feedback: 'Scrap! Personal opinion ("coolest birds") does not belong in an objective summary.',
+          },
+          {
+            id: 'c6-s2',
+            text: 'Nest boxes on skyscrapers are lined with gravel.',
+            correctZone: 'scrap',
+            reasonTag: 'Minor Detail',
+            feedback: 'Scrap! True detail from Paragraph 3, but too small for a summary.',
+          },
+          {
+            id: 'c6-s3',
+            text: 'DDT was banned in the United States in 1972 to protect bald eagles and other birds.',
+            correctZone: 'scrap',
+            reasonTag: 'Outside Knowledge',
+            feedback: 'Scrap! Accurate outside history fact, but neither "DDT" nor "1972" appears in this passage.',
+          },
+          {
+            id: 'c6-s4',
+            text: 'Falcons hunt pigeons and starlings in downtown airspace.',
+            correctZone: 'scrap',
+            reasonTag: 'Minor Supporting Detail',
+            feedback: 'Scrap! One specific prey detail folded into the broader hunting/habitat pillar.',
+          },
+        ],
+      },
+      {
+        id: 'case-7',
+        strand: 'Literature',
+        standard: 'Indiana 6.RL.2.2 / 6.RC.2 · Slice-of-Life Theme & Summary',
+        title: 'The Bench Rule',
+        passage: [
+          'Devon had been the starting point guard all season, so he assumed missing Thursday’s mandatory study hall before the regional game wouldn’t matter. When Coach Alvarez posted Friday’s lineup and placed Devon on the bench for the first half, Devon felt heat rise to his face in front of the entire locker room.',
+          'During the first two quarters, Devon watched backup guard Tyler hustle for loose balls and call out screens just as Coach had drilled all week. Instead of sulking at the end of the bench, Devon began cheering every defensive stop and pointing out open passing lanes during timeouts.',
+          'When Devon finally subbed in for the third quarter, he played with sharper focus and shared the ball better than he had all year. After the buzzer, Devon realized team rules existed to keep everyone accountable—not to punish him, but to make the whole squad stronger.',
+        ],
+        strips: [
+          {
+            id: 'c7-cap',
+            text: 'After being benched for skipping study hall, Devon replaces frustration with teamwork and learns that fair accountability makes the whole team stronger.',
+            correctZone: 'capstone',
+            feedback: 'Captures the central theme and character growth objectively.',
+          },
+          {
+            id: 'c7-p1',
+            text: 'Coach Alvarez benches starting guard Devon for the first half after Devon misses mandatory study hall.',
+            correctZone: 'pillars',
+            feedback: 'Key conflict from the beginning of the story.',
+          },
+          {
+            id: 'c7-p2',
+            text: 'Rather than pouting on the bench, Devon encourages his backup teammate and helps spot plays during timeouts.',
+            correctZone: 'pillars',
+            feedback: 'Key turning point in Devon’s attitude from the middle.',
+          },
+          {
+            id: 'c7-p3',
+            text: 'Devon enters the second half playing unselfishly and accepts that team rules apply equally to everyone.',
+            correctZone: 'pillars',
+            feedback: 'Resolution and theme statement from the end.',
+          },
+          {
+            id: 'c7-s1',
+            text: 'Coach Alvarez was way too harsh for benching the best player before a big game.',
+            correctZone: 'scrap',
+            reasonTag: 'Personal Opinion',
+            feedback: 'Scrap! Takes a side with personal opinion rather than summarizing what Devon learned.',
+          },
+          {
+            id: 'c7-s2',
+            text: 'Devon felt heat rise to his face in the locker room when he saw the lineup.',
+            correctZone: 'scrap',
+            reasonTag: 'Minor Story Detail',
+            feedback: 'Scrap! A brief reaction detail rather than a major plot point.',
+          },
+          {
+            id: 'c7-s3',
+            text: 'Middle school athletes should always do their homework on the bus ride to away games.',
+            correctZone: 'scrap',
+            reasonTag: 'Outside Advice',
+            feedback: 'Scrap! Outside advice never mentioned in the story.',
+          },
+          {
+            id: 'c7-s4',
+            text: 'Tyler dived for loose balls during the first two quarters.',
+            correctZone: 'scrap',
+            reasonTag: 'Minor Detail',
+            feedback: 'Scrap! One specific hustle play rather than the main arc of the story.',
+          },
+        ],
+      },
+      {
+        id: 'case-8',
+        strand: 'Literature',
+        standard: 'Indiana 6.RL.2.2 / 6.RC.2 · Theme & Objective Plot Summary',
+        title: 'The Lighthouse Logbook',
+        passage: [
+          'Every evening at dusk, Tomas climbed the iron spiral stairs of Point Harbor Light to record wind speed, visibility, and lantern oil levels in the station logbook. After his grandfather retired from the coast, Tomas took pride in keeping the routine exact, even on quiet nights when no ships appeared on the horizon.',
+          'One November squall, sleet rattled the tower glass and the primary lens motor began to sputter. Instead of panicking, Tomas checked the backup gear, switched to the manual rotation handle, and kept a steady beam sweeping across the channel until dawn broke.',
+          'When the storm cleared, a small fishing trawler radioed gratitude for the steady signal through the fog. Tomas closed the logbook that morning knowing reliability mattered most when conditions turned unpredictable.',
+        ],
+        strips: [
+          {
+            id: 'c8-cap',
+            text: 'When a sudden storm threatens the lighthouse beacon, Tomas stays calm and uses his preparation to guide a boat safely, showing the value of steady reliability.',
+            correctZone: 'capstone',
+            feedback: 'Captures the central theme and full story arc objectively.',
+          },
+          {
+            id: 'c8-p1',
+            text: 'Tomas faithfully maintains daily lighthouse observations and records even during calm evenings.',
+            correctZone: 'pillars',
+            feedback: 'Key setup from the beginning of the story.',
+          },
+          {
+            id: 'c8-p2',
+            text: 'During a rough storm, the main lens motor sputters, prompting Tomas to switch to manual rotation so the light keeps shining.',
+            correctZone: 'pillars',
+            feedback: 'Core conflict / turning point from the middle.',
+          },
+          {
+            id: 'c8-p3',
+            text: 'A trawler thanks the station after the storm clears, and Tomas recognizes how vital steady reliability is in tough moments.',
+            correctZone: 'pillars',
+            feedback: 'Resolution and theme development from the end.',
+          },
+          {
+            id: 'c8-s1',
+            text: 'Tomas had to climb iron spiral stairs every evening at dusk.',
+            correctZone: 'scrap',
+            reasonTag: 'Minor Story Detail',
+            feedback: 'Scrap! A routine detail rather than a major summary pillar.',
+          },
+          {
+            id: 'c8-s2',
+            text: 'Working in a lighthouse is the loneliest job imaginable.',
+            correctZone: 'scrap',
+            reasonTag: 'Personal Opinion',
+            feedback: 'Scrap! Adds a personal opinion that is not an objective summary fact.',
+          },
+          {
+            id: 'c8-s3',
+            text: 'Sleet rattled against the tower glass during the squall.',
+            correctZone: 'scrap',
+            reasonTag: 'Minor Trivia',
+            feedback: 'Scrap! Sensory weather detail rather than a core plot event.',
+          },
+          {
+            id: 'c8-s4',
+            text: 'Lighthouses are completely useless now that modern boats have GPS.',
+            correctZone: 'scrap',
+            reasonTag: 'Outside Knowledge',
+            feedback: 'Scrap! Introduces an outside argument instead of summarizing the story.',
+          },
+        ],
+      },
+    ];
+
+    function shuffleStrips(strips) {
+      const copy = [...strips];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    const state = {
+      caseIndex: 0,
+      selectedStripId: null,
+      placements: {},
+      inspectionResult: null,
+      completedCases: new Set(),
+      orderedStripsByCase: {},
+      showGuide: false,
+      learnerName: '',
+    };
+
+    function getOrderedStrips(c) {
+      if (!state.orderedStripsByCase[c.id]) {
+        state.orderedStripsByCase[c.id] = shuffleStrips(c.strips);
+      }
+      return state.orderedStripsByCase[c.id];
+    }
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderPrintSheet() {
+      const displayName = state.learnerName.trim() || 'Student / Team';
+      const todayStr = new Date().toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      });
+      document.getElementById('printSheet').innerHTML = `
+        <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#475569;">
+          Mr. Schwager Presents - The Evidence Period
+        </p>
+        <h1>Certificate of Objective Summary Mastery</h1>
+        <p style="color:#475569;font-size:14px;">This certifies that</p>
+        <div class="student-name">${esc(displayName)}</div>
+        <p style="font-size:15px;color:#1e293b;margin-top:12px;">
+          mastered <strong>${state.completedCases.size} of ${PYRAMID_CASES.length}</strong> Grade 6 ILEARN passages
+          (<strong>6.RN.2.2 · 6.RL.2.2 · 6.RC.2 · 6.RC.5 · 6.RC.6</strong>) by separating central ideas/themes and major supporting details from opinions, outside knowledge, and minor trivia.
+        </p>
+        <p style="font-size:12px;color:#64748b;margin-top:24px;">Completed: ${esc(todayStr)}</p>
+      `;
+    }
+
+    function render() {
+      const c = PYRAMID_CASES[state.caseIndex];
+      const strips = getOrderedStrips(c);
+      const unassigned = strips.filter(s => !state.placements[s.id]);
+      const capstone = strips.filter(s => state.placements[s.id] === 'capstone');
+      const pillars = strips.filter(s => state.placements[s.id] === 'pillars');
+      const scrap = strips.filter(s => state.placements[s.id] === 'scrap');
+      const totalPlaced = Object.keys(state.placements).length;
+      const totalStrips = c.strips.length;
+      const allMastered = state.completedCases.size === PYRAMID_CASES.length;
+
+      const capText = c.strips.find(s => s.correctZone === 'capstone')?.text || '';
+      const pillarTexts = c.strips.filter(s => s.correctZone === 'pillars').map(s => s.text);
+      const stitchedSummary = state.inspectionResult?.passed ? [capText, ...pillarTexts].join(' ') : '';
+      const wordCount = stitchedSummary ? stitchedSummary.trim().split(/\s+/).length : 0;
+
+      const renderPlacedList = (list, zone) => {
+        if (!list.length) {
+          const msg = zone === 'capstone'
+            ? 'Select the single sentence that captures the big idea of the entire passage.'
+            : zone === 'pillars'
+            ? 'Place the 3 major supporting ideas (one per paragraph) that hold up the central idea.'
+            : 'Send any sentence with personal judgment, outside knowledge, or minor trivia here.';
+          return `<div class="empty-slot">${esc(msg)}</div>`;
+        }
+        return list.map(strip => {
+          const isWrong = state.inspectionResult?.incorrectIds?.has(strip.id);
+          const isRight = state.inspectionResult && !isWrong;
+          const cls = isWrong ? 'placed-card wrong' : isRight ? 'placed-card right' : 'placed-card';
+          let noteHtml = '';
+          if (state.inspectionResult) {
+            const noteText = isWrong
+              ? (zone === 'scrap'
+                ? 'Careful — this is actually a core idea needed in the pyramid!'
+                : 'Not quite — check whether this belongs in a different tier.')
+              : (zone === 'scrap' ? `${strip.reasonTag}: ${strip.feedback}` : strip.feedback);
+            noteHtml = `<div class="feedback-note ${isWrong ? 'wrong' : 'right'}">${esc(noteText)}</div>`;
+          }
+          return `
+            <div class="${cls}" onclick="event.stopPropagation(); removeStrip('${esc(strip.id)}')">
+              <div class="placed-top">
+                <span>${esc(strip.text)}</span>
+                <span class="remove-link">Remove</span>
+              </div>
+              ${noteHtml}
+            </div>
+          `;
+        }).join('');
+      };
+
+      document.getElementById('app').innerHTML = `
+        <header class="card">
+          <div class="header-row">
+            <div>
+              <div class="badges">
+                <span class="badge-indigo">The Evidence Period</span>
+                <span class="badge-std">${esc(c.standard)}</span>
+              </div>
+              <h1 style="margin:0;font-size:22px;color:#fff;">ILEARN Objective Summary Architect</h1>
+              <p style="margin:6px 0 0;font-size:14px;color:#94a3b8;">
+                Read the passage carefully. Place <strong style="color:#fcd34d;">1 Central Idea</strong> on top,
+                <strong style="color:#7dd3fc;">3 Major Supporting Details</strong> in the pillars, and send
+                <strong style="color:#fda4af;">opinions, outside facts, or minor trivia</strong> to the Scrap Bin.
+              </p>
+            </div>
+            <div class="header-actions">
+              <input
+                type="text"
+                class="name-input"
+                placeholder="Student / Team Name"
+                value="${esc(state.learnerName)}"
+                oninput="updateLearnerName(this.value)"
+              />
+              <button type="button" class="guide-toggle-btn" onclick="toggleGuide()">
+                ${state.showGuide ? 'Hide' : 'Show'} ILEARN Summary Guide (✅ vs ❌)
+              </button>
+              <div class="mastered-box">
+                <p class="mastered-label">Passages Mastered</p>
+                <p class="mastered-val">${state.completedCases.size} / ${PYRAMID_CASES.length}</p>
+              </div>
+            </div>
+          </div>
+
+          ${state.showGuide ? `
+            <div class="rubric-drawer">
+              <div class="rubric-grid">
+                <div class="rubric-col include">
+                  <h4>✅ Include in the Summary</h4>
+                  <ul>
+                    <li><strong>Central Idea or Theme:</strong> A clear, overarching statement of what the whole passage is mostly about (nonfiction) or the universal message/lesson (fiction).</li>
+                    <li><strong>Major Supporting Details (2–3 key points):</strong> Only essential facts, examples, or events from beginning, middle, and end that directly prove the central idea.</li>
+                    <li><strong>Paraphrased, Objective Language:</strong> Ideas restated accurately in neutral words without copying long sentences word-for-word.</li>
+                    <li><strong>Logical Text Progression:</strong> Clear order reflecting how the author developed the topic (cause/effect, problem/solution, or plot arc).</li>
+                  </ul>
+                </div>
+                <div class="rubric-col exclude">
+                  <h4>❌ Leave Out of the Summary</h4>
+                  <ul>
+                    <li><strong>Personal Opinions &amp; Judgments:</strong> Phrases like "I think," "boring," or "great job"—Indiana rubrics require an objective summary.</li>
+                    <li><strong>Minor Details &amp; Side Trivia:</strong> Hyper-specific facts (exact numbers, shirt colors, or small side examples) that do not change the main point.</li>
+                    <li><strong>Outside Knowledge:</strong> Facts the reader already knows about the topic that were never mentioned in the passage.</li>
+                    <li><strong>Unexplained Quotes:</strong> Dropping in a quote without tying it directly to the central idea.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="tabs">
+            ${PYRAMID_CASES.map((item, idx) => {
+              const mark = state.completedCases.has(item.id) ? '✓ ' : '';
+              return `<button type="button" class="tab-btn ${idx === state.caseIndex ? 'active' : ''}" onclick="selectCase(${idx})">${mark}${idx + 1}. ${esc(item.title)}</button>`;
+            }).join('')}
+          </div>
+        </header>
+
+        ${allMastered ? `
+          <section class="cert-banner">
+            <div>
+              <strong style="color:#6ee7b7;font-size:15px;">All ${PYRAMID_CASES.length} Passages Mastered!</strong>
+              <p style="margin:4px 0 0;font-size:13px;color:#e2e8f0;">
+                Ready to print a completion certificate for <strong>${esc(state.learnerName.trim() || 'Student / Team')}</strong>.
+              </p>
+            </div>
+            <button type="button" class="btn-print" onclick="printCertificate()">Print Certificate</button>
+          </section>
+        ` : ''}
+
+        <div class="grid-main">
+          <div>
+            <section class="card">
+              <div style="display:flex;justify-content:space-between;border-bottom:1px solid #1e293b;padding-bottom:10px;font-size:12px;color:#94a3b8;">
+                <strong style="text-transform:uppercase;color:#818cf8;">${esc(c.strand)}</strong>
+                <span>Read all 3 paragraphs</span>
+              </div>
+              <h2 style="margin:12px 0;font-size:18px;color:#fff;">${esc(c.title)}</h2>
+              ${c.passage.map((p, i) => `<div class="para-box"><span class="para-num">¶${i + 1}</span>${esc(p)}</div>`).join('')}
+            </section>
+
+            <section class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <strong style="font-size:12px;text-transform:uppercase;color:#cbd5e1;">Sentence Strips (${unassigned.length} remaining)</strong>
+                <button type="button" class="btn-secondary" onclick="resetCase()">Reset</button>
+              </div>
+              <p style="margin:4px 0 12px;font-size:12px;color:#94a3b8;">
+                Step 1: Click a strip below. Step 2: Click a blueprint tier on the right.
+              </p>
+              ${unassigned.length === 0
+                ? `<div class="empty-slot">All ${totalStrips} strips placed! Click <strong>Inspect Blueprint</strong> to check your work.</div>`
+                : unassigned.map(s => `<button type="button" class="strip-btn ${state.selectedStripId === s.id ? 'selected' : ''}" onclick="toggleSelect('${esc(s.id)}')">${esc(s.text)}</button>`).join('')
+              }
+            </section>
+          </div>
+
+          <div>
+            <section class="tier capstone ${state.selectedStripId ? 'can-place' : ''}" onclick="assignZone('capstone')">
+              <div class="tier-head">
+                <div>
+                  <div class="tier-tag">Tier 1 · Capstone (${capstone.length} / 1 slot)</div>
+                  <h3 class="tier-title">Overarching Central Idea / Theme</h3>
+                </div>
+                ${state.selectedStripId ? `<span class="place-pill">Place Here</span>` : ''}
+              </div>
+              ${renderPlacedList(capstone, 'capstone')}
+            </section>
+
+            <section class="tier pillars ${state.selectedStripId && pillars.length < 3 ? 'can-place' : ''}" onclick="assignZone('pillars')">
+              <div class="tier-head">
+                <div>
+                  <div class="tier-tag">Tier 2 · Load-Bearing Pillars (${pillars.length} / 3 slots)</div>
+                  <h3 class="tier-title">Major Supporting Details (Beginning, Middle, End)</h3>
+                </div>
+                ${state.selectedStripId && pillars.length < 3 ? `<span class="place-pill">Add Pillar</span>` : ''}
+              </div>
+              ${renderPlacedList(pillars, 'pillars')}
+            </section>
+
+            <section class="tier scrap ${state.selectedStripId ? 'can-place' : ''}" onclick="assignZone('scrap')">
+              <div class="tier-head">
+                <div>
+                  <div class="tier-tag">Tier 3 · Scrap Bin (${scrap.length} / 4 slots)</div>
+                  <h3 class="tier-title">Leave Out (Opinions, Outside Knowledge &amp; Minor Trivia)</h3>
+                </div>
+                ${state.selectedStripId ? `<span class="place-pill">Send to Scrap</span>` : ''}
+              </div>
+              ${renderPlacedList(scrap, 'scrap')}
+            </section>
+
+            <div class="action-bar">
+              <span style="font-size:12px;color:#94a3b8;">Placed <strong style="color:#fff;">${totalPlaced}</strong> of <strong style="color:#fff;">${totalStrips}</strong> strips</span>
+              <button type="button" class="btn-primary" onclick="inspectBlueprint()" ${totalPlaced < totalStrips ? 'disabled' : ''}>Inspect Blueprint</button>
+            </div>
+
+            ${state.inspectionResult && !state.inspectionResult.passed ? `
+              <div class="result-box fail">
+                <strong>${state.inspectionResult.correctCount} of ${totalStrips} strips in the right tier — review the highlighted cards above and adjust!</strong>
+              </div>
+            ` : ''}
+
+            ${state.inspectionResult?.passed ? `
+              <section class="result-box pass">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+                  <strong style="color:#6ee7b7;">Blueprint Approved — Objective ILEARN Summary</strong>
+                  <span style="font-size:12px;background:rgba(16,185,129,0.2);padding:2px 10px;border-radius:999px;">${wordCount} words · 100% Objective</span>
+                </div>
+                <div class="summary-quote">${esc(stitchedSummary)}</div>
+                ${state.caseIndex < PYRAMID_CASES.length - 1
+                  ? `<button type="button" class="btn-next" onclick="selectCase(${state.caseIndex + 1})">Next Passage →</button>`
+                  : ''
+                }
+              </section>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    window.updateLearnerName = (val) => {
+      state.learnerName = val;
+    };
+
+    window.printCertificate = () => {
+      renderPrintSheet();
+      window.print();
+    };
+
+    window.previewCertificateMode = () => {
+      PYRAMID_CASES.forEach(item => state.completedCases.add(item.id));
+      render();
+    };
+
+    window.resetAllProgress = () => {
+      state.completedCases.clear();
+      state.placements = {};
+      state.selectedStripId = null;
+      state.inspectionResult = null;
+      state.learnerName = '';
+      state.caseIndex = 0;
+      render();
+    };
+
+    window.toggleGuide = () => {
+      state.showGuide = !state.showGuide;
+      render();
+    };
+
+    window.toggleSelect = (id) => {
+      state.selectedStripId = state.selectedStripId === id ? null : id;
+      render();
+    };
+
+    window.assignZone = (zone) => {
+      if (!state.selectedStripId) return;
+      const c = PYRAMID_CASES[state.caseIndex];
+      const strips = getOrderedStrips(c);
+      const capList = strips.filter(s => state.placements[s.id] === 'capstone');
+      const pilList = strips.filter(s => state.placements[s.id] === 'pillars');
+
+      if (zone === 'capstone' && capList.length >= 1) {
+        delete state.placements[capList[0].id];
+        state.placements[state.selectedStripId] = 'capstone';
+      } else if (zone === 'pillars' && pilList.length >= 3) {
+        return;
+      } else {
+        state.placements[state.selectedStripId] = zone;
+      }
+      state.selectedStripId = null;
+      state.inspectionResult = null;
+      render();
+    };
+
+    window.removeStrip = (id) => {
+      delete state.placements[id];
+      state.inspectionResult = null;
+      render();
+    };
+
+    window.resetCase = () => {
+      state.placements = {};
+      state.selectedStripId = null;
+      state.inspectionResult = null;
+      render();
+    };
+
+    window.selectCase = (idx) => {
+      state.caseIndex = idx;
+      state.placements = {};
+      state.selectedStripId = null;
+      state.inspectionResult = null;
+      render();
+    };
+
+    window.inspectBlueprint = () => {
+      const c = PYRAMID_CASES[state.caseIndex];
+      const incorrectIds = c.strips.filter(s => state.placements[s.id] !== s.correctZone).map(s => s.id);
+      const passed = incorrectIds.length === 0;
+      state.inspectionResult = {
+        passed,
+        incorrectIds: new Set(incorrectIds),
+        correctCount: c.strips.length - incorrectIds.length,
+      };
+      if (passed) state.completedCases.add(c.id);
+      render();
+    };
+
+    render();
+  </script>
+</body>
+</html>
